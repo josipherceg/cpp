@@ -1,0 +1,66 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}"
+  },
+  "presentation": {
+    "reveal": "always",
+    "panel": "shared",
+    "clear": true
+  },
+  "tasks": [
+    {
+      "label": "Pi: build and run",
+      "type": "shell",
+      "command": "scripts/pi.sh run",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": {
+        "owner": "pi-gcc",
+        "source": "g++ (Pi)",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.*?):(\\d+):(\\d+):\\s+(warning|error|fatal error|note):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    },
+    {
+      "label": "Pi: build",
+      "type": "shell",
+      "command": "scripts/pi.sh build",
+      "group": "build",
+      "problemMatcher": {
+        "owner": "pi-gcc",
+        "source": "g++ (Pi)",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.*?):(\\d+):(\\d+):\\s+(warning|error|fatal error|note):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    },
+    {
+      "label": "Pi: clean",
+      "type": "shell",
+      "command": "scripts/pi.sh clean",
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Build output (normally only on the Pi)
+/build/
+/pimon
+
+.DS_Store

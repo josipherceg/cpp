@@ -1,0 +1,7 @@
+# Not copied to the Pi (and not deleted there by --delete)
+.git/
+.vscode/
+.DS_Store
+# build output lives only on the Pi
+/build/
+/pimon
