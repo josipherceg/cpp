@@ -17,7 +17,20 @@ build:
 clean:
 	rm -rf build pimon
 
+# These two need root. Build first, as a normal user.
+install:
+	install -m 755 pimon /usr/local/bin/pimon
+	install -m 644 pimon.service /etc/systemd/system/pimon.service
+	systemctl daemon-reload
+	systemctl enable pimon
+	systemctl restart pimon
+
+uninstall:
+	systemctl disable --now pimon
+	rm -f /usr/local/bin/pimon /etc/systemd/system/pimon.service
+	systemctl daemon-reload
+
 # Rebuild a file when a header it includes changes (written by -MMD)
 -include $(OBJS:.o=.d)
 
-.PHONY: clean
+.PHONY: clean install uninstall

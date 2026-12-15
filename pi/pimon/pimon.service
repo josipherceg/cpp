@@ -1,0 +1,13 @@
+[Unit]
+Description=pimon system monitor
+
+[Service]
+ExecStart=/usr/local/bin/pimon --log 60
+# Start again if it crashes or exits with an error
+Restart=on-failure
+RestartSec=10
+# Run as a temporary user without any special rights, not as root
+DynamicUser=yes
+
+[Install]
+WantedBy=multi-user.target

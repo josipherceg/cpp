@@ -4,6 +4,9 @@
 #   scripts/pi.sh sync         copy changed files to the Pi
 #   scripts/pi.sh build        sync + make on the Pi
 #   scripts/pi.sh run [args]   build, then run pimon on the Pi (Ctrl+C stops)
+#   scripts/pi.sh install      build, then install and (re)start the service (asks for sudo)
+#   scripts/pi.sh uninstall    stop and remove the service (asks for sudo)
+#   scripts/pi.sh log          follow the service's log (Ctrl+C stops)
 #   scripts/pi.sh clean        make clean on the Pi
 #   scripts/pi.sh shell        SSH into the project folder on the Pi
 #
@@ -23,12 +26,15 @@ cmd_sync() {
 
 cmd_build() { cmd_sync; ssh "$PI_HOST" "cd $REMOTE_DIR && make"; }
 cmd_run()   { cmd_build; ssh -t "$PI_HOST" "cd $REMOTE_DIR && ./pimon $*"; }
+cmd_log()   { ssh -t "$PI_HOST" "journalctl -u pimon -n 20 -f"; }
+cmd_install()   { cmd_build; ssh -t "$PI_HOST" "cd $REMOTE_DIR && sudo make install"; }
+cmd_uninstall() { ssh -t "$PI_HOST" "cd $REMOTE_DIR && sudo make uninstall"; }
 cmd_clean() { ssh "$PI_HOST" "cd $REMOTE_DIR && make clean"; }
 cmd_shell() { ssh -t "$PI_HOST" "cd $REMOTE_DIR && exec \$SHELL -l"; }
 
-[[ $# -gt 0 ]] || { sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+[[ $# -gt 0 ]] || { sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 cmd="$1"; shift
 case "$cmd" in
-    sync|build|run|clean|shell) "cmd_$cmd" "$@" ;;
+    sync|build|run|install|uninstall|log|clean|shell) "cmd_$cmd" "$@" ;;
     *) echo "pi.sh: unknown command '$cmd' (run without arguments for help)" >&2; exit 1 ;;
 esac
