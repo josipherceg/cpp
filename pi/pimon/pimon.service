@@ -2,7 +2,7 @@
 Description=pimon system monitor
 
 [Service]
-ExecStart=/usr/local/bin/pimon --log 60
+ExecStart=/usr/local/bin/pimon --log 60 70
 # Start again if it crashes or exits with an error
 Restart=on-failure
 RestartSec=10

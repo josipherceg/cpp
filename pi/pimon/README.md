@@ -41,10 +41,22 @@ Open <http://pie-o-near.local/status>, or use your own Pi's hostname.
 
 `scripts/pi.sh uninstall` removes both services and the nginx setting.
 
+## Heat alarm
+
+While logging, pimon turns on `/dev/myled` when the CPU reaches 70 °C and turns it off
+again at 65 °C. `/dev/myled` comes from a small kernel driver of mine. Without it, pimon
+says so once in the log and works as usual.
+
+To test the alarm without heating up the Pi, use a low limit, here 30 °C:
+
+```bash
+./pimon --log 5 30
+```
+
 ## Steps
 
 - [x] Print CPU temperature and uptime
 - [x] Add available memory (`MemAvailable` in `/proc/meminfo`)
 - [x] Log the values every minute as a systemd service
 - [x] Serve them as JSON behind nginx at `/status`
-- [ ] Turn on `/dev/myled` when the Pi is too hot
+- [x] Turn on `/dev/myled` when the Pi is too hot
