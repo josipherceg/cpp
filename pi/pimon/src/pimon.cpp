@@ -1,50 +1,13 @@
 #include <csignal>
 #include <ctime>
-#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 
-// Reads the first number in a file, e.g. a value the kernel exposes in /sys or /proc.
-double readNumber(const std::string& path) {
-    std::ifstream file(path);  // closes itself when the function ends: this is RAII
-    double value;
-    if (!(file >> value))
-        throw std::runtime_error("Cannot read " + path);
-    return value;
-}
-
-// Reads one value from /proc/meminfo, in MB. Its lines look like "MemAvailable:  317428 kB".
-double readMemory(const std::string& name) {
-    std::ifstream file("/proc/meminfo");
-    std::string word;
-    while (file >> word) {  // read word by word until we reach the name
-        double kilobytes;
-        if (word == name + ":" && file >> kilobytes)
-            return kilobytes / 1024.0;
-    }
-    throw std::runtime_error("Cannot read " + name + " from /proc/meminfo");
-}
-
-// One set of measurements.
-struct Reading {
-    double temp;       // °C
-    double uptime;     // hours
-    double available;  // MB
-    double total;      // MB
-};
-
-Reading takeReading() {
-    Reading r;
-    // The kernel reports the temperature in thousandths of a degree.
-    r.temp = readNumber("/sys/class/thermal/thermal_zone0/temp") / 1000.0;
-    r.uptime = readNumber("/proc/uptime") / 3600.0;
-    r.available = readMemory("MemAvailable");
-    r.total = readMemory("MemTotal");
-    return r;
-}
+#include "reading.h"
+#include "server.h"
 
 void printReading(const Reading& r) {
     std::cout << "CPU temp: " << r.temp << " °C\n"
@@ -76,17 +39,18 @@ void logReadings(int seconds) {
     std::cout << "stopping" << std::endl;
 }
 
-// Turns "60" into 60. Rejects anything that isn't a whole number above zero.
-int parseSeconds(const std::string& text) {
+// Turns "60" into 60. Rejects anything that isn't a whole number from 1 to max.
+int parseNumber(const std::string& text, int max) {
     std::istringstream in(text);
-    int seconds;
-    if (!(in >> seconds) || !in.eof() || seconds < 1)
-        throw std::runtime_error("Not a valid number of seconds: " + text);
-    return seconds;
+    int number;
+    if (!(in >> number) || !in.eof() || number < 1 || number > max)
+        throw std::runtime_error("Not a valid number: " + text);
+    return number;
 }
 
 // pimon                  print the values once
 // pimon --log [seconds]  write a line every minute, or every [seconds]
+// pimon --serve [port]   answer web requests on port 8080, or [port]
 int main(int argc, char* argv[]) {
     try {
         std::cout << std::fixed << std::setprecision(1);  // one decimal place
@@ -94,9 +58,11 @@ int main(int argc, char* argv[]) {
         if (argc == 1) {
             printReading(takeReading());
         } else if (std::string(argv[1]) == "--log" && argc <= 3) {
-            logReadings(argc == 3 ? parseSeconds(argv[2]) : 60);
+            logReadings(argc == 3 ? parseNumber(argv[2], 86400) : 60);
+        } else if (std::string(argv[1]) == "--serve" && argc <= 3) {
+            serve(argc == 3 ? parseNumber(argv[2], 65535) : 8080);
         } else {
-            std::cerr << "Usage: pimon [--log [seconds]]\n";
+            std::cerr << "Usage: pimon [--log [seconds] | --serve [port]]\n";
             return 2;
         }
     } catch (const std::exception& e) {

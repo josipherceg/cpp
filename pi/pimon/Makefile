@@ -17,20 +17,35 @@ build:
 clean:
 	rm -rf build pimon
 
-# These two need root. Build first, as a normal user.
+# The targets below need root. Build first, as a normal user.
+SERVICES   := pimon pimon-web
+NGINX_SITE := /etc/nginx/sites-available/default
+
 install:
 	install -m 755 pimon /usr/local/bin/pimon
-	install -m 644 pimon.service /etc/systemd/system/pimon.service
+	install -m 644 $(SERVICES:=.service) /etc/systemd/system/
 	systemctl daemon-reload
-	systemctl enable pimon
-	systemctl restart pimon
+	systemctl enable $(SERVICES)
+	systemctl restart $(SERVICES)
+
+# Needed once: adds one include line to the nginx site (the old file is kept as default.bak)
+install-nginx:
+	install -m 644 nginx/pimon.conf /etc/nginx/snippets/pimon.conf
+	grep -q 'snippets/pimon.conf' $(NGINX_SITE) || \
+		sed -i.bak '/^[[:space:]]*server_name _;/a include snippets/pimon.conf;' $(NGINX_SITE)
+	nginx -t
+	systemctl reload nginx
 
 uninstall:
-	systemctl disable --now pimon
-	rm -f /usr/local/bin/pimon /etc/systemd/system/pimon.service
+	systemctl disable --now $(SERVICES)
+	rm -f /usr/local/bin/pimon $(SERVICES:%=/etc/systemd/system/%.service)
 	systemctl daemon-reload
+	sed -i '/snippets\/pimon.conf/d' $(NGINX_SITE)
+	rm -f /etc/nginx/snippets/pimon.conf
+	nginx -t
+	systemctl reload nginx
 
 # Rebuild a file when a header it includes changes (written by -MMD)
 -include $(OBJS:.o=.d)
 
-.PHONY: clean install uninstall
+.PHONY: clean install install-nginx uninstall

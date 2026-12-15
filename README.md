@@ -11,7 +11,7 @@ Written for a Raspberry Pi 1 Model B+ running Raspberry Pi OS Lite.
 | --- | --- | --- |
 | [`blink.cpp`](pi/blink.cpp) | Blinks an LED | GPIO registers, `mmap` |
 | [`bme280.cpp`](pi/bme280.cpp) | Reads the chip ID of a BME280 sensor | I²C, RAII |
-| [`pimon`](pi/pimon) | Prints the CPU temperature, uptime and available memory | Reading `/sys` and `/proc`, exceptions |
+| [`pimon`](pi/pimon) | Shows the CPU temperature, uptime and available memory, in the terminal, in a log and as JSON | Reading `/sys` and `/proc`, signals, sockets, systemd |
 
 ### Build and run
 
