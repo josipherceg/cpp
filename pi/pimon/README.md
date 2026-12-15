@@ -12,7 +12,7 @@ In VS Code, Cmd+Shift+B does the same.
 ## Steps
 
 - [x] Print CPU temperature and uptime
-- [ ] Add available memory (`MemAvailable` in `/proc/meminfo`)
+- [x] Add available memory (`MemAvailable` in `/proc/meminfo`)
 - [ ] Log the values every minute as a systemd service
 - [ ] Serve them as JSON behind nginx at `/status`
 - [ ] Turn on `/dev/myled` when the Pi is too hot
